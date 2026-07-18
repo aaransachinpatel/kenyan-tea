@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kenyan Tea Market Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Background texture layers -->
+  <div class="bg-layer bg-layer--1"></div>
+  <div class="bg-layer bg-layer--2"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-block">
+        <span class="logo-leaf">🍃</span>
+        <div>
+          <div class="logo-title">Tea Intelligence</div>
+          <div class="logo-sub">Kenya Market Dashboard</div>
+        </div>
+      </div>
+      <div class="header-badge">ML Powered</div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+
+    <!-- Hero strip -->
+    <section class="hero-strip">
+      <h1 class="hero-title">Kenyan Tea <em>Price Predictor</em></h1>
+      <p class="hero-desc">Enter current market conditions to receive an AI-driven price forecast, market signal, and risk assessment from the Mombasa auction model.</p>
+    </section>
+
+    <div class="dashboard-grid">
+
+      <!-- ── LEFT: FORM ── -->
+      <aside class="card form-card">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <h2 class="card-title">Market Inputs</h2>
+        </div>
+
+        <form id="predict-form" action="/predict" method="POST" novalidate>
+
+          <!-- Tea Type Selection -->
+          <div class="field-group {% if errors and errors.tea_type %}field-group--error{% endif %}">
+            <label class="field-label" for="tea_type">
+              Tea Type
+              <span class="field-hint">Mombasa auction category</span>
+            </label>
+            <div class="select-wrap">
+              <select id="tea_type" name="tea_type" class="field-select" required>
+                <option value="" disabled {% if not form_data or not form_data.tea_type %}selected{% endif %}>Select tea type…</option>
+                <option value="CTC" {% if form_data and form_data.tea_type == 'CTC' %}selected{% endif %}>🍃 CTC (Crush, Tear, Curl)</option>
+                <option value="Orthodox" {% if form_data and form_data.tea_type == 'Orthodox' %}selected{% endif %}>🍂 Orthodox (Traditional)</option>
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+            {% if errors and errors.tea_type %}
+              <p class="field-error">{{ errors.tea_type }}</p>
+            {% endif %}
+          </div>
+
+          <!-- USD/KES -->
+          <div class="field-group {% if errors and errors.usd_kes %}field-group--error{% endif %}">
+            <label class="field-label" for="usd_kes">
+              USD / KES Exchange Rate
+              <span class="field-hint">Typical range: 80 – 200</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-prefix">KES</span>
+              <input
+                type="number"
+                id="usd_kes"
+                name="usd_kes"
+                class="field-input"
+                placeholder="e.g. 130.50"
+                step="0.01"
+                min="80"
+                max="200"
+                value="{{ form_data.usd_kes if form_data else '' }}"
+                required
+              >
+            </div>
+            {% if errors and errors.usd_kes %}
+              <p class="field-error">{{ errors.usd_kes }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Rainfall (mm) -->
+          <div class="field-group {% if errors and errors.rainfall_mm %}field-group--error{% endif %}">
+            <label class="field-label" for="rainfall_mm">
+              Rainfall (mm)
+              <span class="field-hint">Range: 0 – 1000 mm</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-prefix">mm</span>
+              <input
+                type="number"
+                id="rainfall_mm"
+                name="rainfall_mm"
+                class="field-input"
+                placeholder="e.g. 120.5"
+                step="0.1"
+                min="0"
+                max="1000"
+                value="{{ form_data.rainfall_mm if form_data else '' }}"
+                required
+              >
+            </div>
+            {% if errors and errors.rainfall_mm %}
+              <p class="field-error">{{ errors.rainfall_mm }}</p>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="submit-btn" id="submit-btn">
+            <span class="btn-text">Run Prediction</span>
+            <span class="btn-icon">→</span>
+          </button>
+
+          <p class="loading-msg" id="loading-msg">
+            <span class="spinner"></span> Analysing market conditions…
+          </p>
+
+        </form>
+      </aside>
+
+      <!-- ── RIGHT: RESULTS ── -->
+      <section class="results-panel">
+
+        {% if result %}
+        <!-- Price card -->
+        <div class="card result-card result-card--price">
+          <div class="result-label">Predicted Auction Price</div>
+          <div class="result-price">
+            <span class="price-currency">USD</span>
+            <span class="price-value">{{ result.predicted_price }}</span>
+            <span class="price-unit">/ kg</span>
+          </div>
+          {% if graph %}
+          <div class="card" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); margin: 1rem 0;">
+            <div class="result-label" style="color: rgba(250,246,239,.8);">📈 Price Trend & Forecast</div>
+            <img src="data:image/png;base64,{{ graph }}" style="width:100%; border-radius:10px; margin-top: 0.5rem;">
+          </div>
+          {% endif %}
+          <div class="result-meta">
+            <span>🍵 {{ result.tea_type }}</span>
+            <span>💱 KES {{ result.usd_kes }}</span>
+            <span>🌧 {{ result.rainfall_mm }} mm</span>
+          </div>
+        </div>
+
+        <!-- Signal + Risk row -->
+        <div class="card-row">
+          <div class="card result-card result-card--signal signal--{{ result.signal | lower }}">
+            <div class="result-label">Market Signal</div>
+            <div class="signal-badge">
+              {% if result.signal == 'Bullish' %}📈{% elif result.signal == 'Bearish' %}📉{% else %}➡️{% endif %}
+              {{ result.signal }}
+            </div>
+            <div class="signal-desc">
+              {% if result.signal == 'Bullish' %}Prices trending above baseline{% elif result.signal == 'Bearish' %}Prices trending below baseline{% else %}Prices near historical average{% endif %}
+            </div>
+          </div>
+
+          <div class="card result-card result-card--risk risk--{{ result.risk | lower }}">
+            <div class="result-label">Risk Level (Unsold Share)</div>
+            <div class="risk-badge">
+              {% if result.risk == 'High' %}🔴{% elif result.risk == 'Medium' %}🟡{% else %}🟢{% endif %}
+              {{ result.risk }} ({{ result.unsold_share_pct }}%)
+            </div>
+            <div class="risk-meter">
+              <div class="risk-fill risk-fill--{{ result.risk | lower }}" style="width: {{ [100.0, (result.unsold_share_pct | float) * 4.0] | min }}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Insight card -->
+        <div class="card result-card result-card--insight">
+          <div class="result-label">💡 Market Insight</div>
+          <p class="insight-text">{{ result.insight }}</p>
+        </div>
+
+        {% else %}
+        <!-- Empty state -->
+        <div class="empty-state">
+          <div class="empty-icon">🍵</div>
+          <h3 class="empty-title">No prediction yet</h3>
+          <p class="empty-desc">Fill in the market conditions on the left and click <strong>Run Prediction</strong> to see your AI-generated forecast.</p>
+          <div class="empty-steps">
+            <div class="step"><span class="step-num">1</span> Choose Tea Type</div>
+            <div class="step"><span class="step-num">2</span> Enter USD/KES rate</div>
+            <div class="step"><span class="step-num">3</span> Enter Rainfall (mm)</div>
+          </div>
+        </div>
+        {% endif %}
+
+      </section>
+    </div><!-- /dashboard-grid -->
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Kenyan Tea Market Intelligence · Powered by ML · Data sourced from Mombasa Tea Auction</p>
+  </footer>
+
+  <script>
+    const form   = document.getElementById('predict-form');
+    const btn    = document.getElementById('submit-btn');
+    const loader = document.getElementById('loading-msg');
+
+    form.addEventListener('submit', function (e) {
+      // Client-side validation
+      const usdKes = parseFloat(document.getElementById('usd_kes').value);
+      const rainfallMm = parseFloat(document.getElementById('rainfall_mm').value);
+      const teaType   = document.getElementById('tea_type').value;
+
+      if (!teaType) {
+        e.preventDefault();
+        document.getElementById('tea_type').focus();
+        return;
+      }
+      if (!usdKes || isNaN(usdKes) || usdKes < 80 || usdKes > 200) {
+        e.preventDefault();
+        document.getElementById('usd_kes').focus();
+        return;
+      }
+      if (isNaN(rainfallMm) || rainfallMm < 0 || rainfallMm > 1000) {
+        e.preventDefault();
+        document.getElementById('rainfall_mm').focus();
+        return;
+      }
+
+      // Show loading state
+      btn.disabled = true;
+      btn.classList.add('btn--loading');
+      loader.classList.add('loading-msg--visible');
+    });
+
+    // Animate result cards on load
+    document.querySelectorAll('.result-card').forEach((card, i) => {
+      card.style.animationDelay = `${i * 0.1}s`;
+      card.classList.add('card--animate');
+    });
+  </script>
+</body>
+</html>

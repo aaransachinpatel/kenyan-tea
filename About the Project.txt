@@ -1,0 +1,137 @@
+## 🎤 Kenyan Tea Price Prediction Project – 5 Minute Explanation
+
+Good morning Sir,
+
+This project is a Machine Learning-based system designed to predict Kenyan tea prices and provide market insights using real-world economic and environmental data.
+
+---
+
+### 🔹 Problem Statement
+
+Tea is one of Kenya’s major export commodities, and its pricing is influenced by multiple factors such as:
+
+* Exchange rates (USD/KES)
+* Weather conditions (rainfall)
+* Historical market trends
+
+However, these factors are complex and difficult to analyze manually.
+So, the goal of this project was to build a system that can simplify this and provide quick, data-driven insights.
+
+---
+
+### 🔹 Data Used
+
+For this project, I worked with:
+
+* Historical tea price data (monthly)
+* USD/KES exchange rate data
+* Rainfall data representing weather conditions
+
+These datasets were cleaned, aligned monthly, and merged to create a unified dataset for analysis.
+
+---
+
+### 🔹 Feature Engineering
+
+Instead of using raw data directly, I created meaningful features such as:
+
+* Lag features (past prices)
+* Moving averages (short-term and long-term trends)
+* Volatility (price fluctuations)
+* FX return (percentage change in exchange rate)
+
+This helps the model understand patterns over time rather than just static values.
+
+---
+
+### 🔹 Model Development
+
+I experimented with multiple models:
+
+* Linear Regression (baseline)
+* Random Forest
+* XGBoost (final model)
+
+XGBoost performed the best as it can capture non-linear relationships and complex patterns in the data.
+
+---
+
+### 🔹 What the System Does
+
+The final system is not just a predictor — it is a **Market Intelligence Dashboard**.
+
+When a user enters:
+
+* Exchange rate
+* Rainfall level
+* Month
+
+The system provides:
+
+* Predicted tea price
+* Market signal (Bullish / Bearish / Neutral)
+* Risk level (Low / Medium / High)
+* Insight explaining the market condition
+
+---
+
+### 🔹 Deployment
+
+The model is deployed using Flask as a web application and hosted online, making it accessible through a browser.
+
+---
+
+### 🔹 Key Insight
+
+One important finding was that:
+
+Tea prices are not driven by a single factor like exchange rate — they are influenced by a combination of macroeconomic and environmental variables.
+
+---
+
+### 🔹 Limitations
+
+Currently, the system uses historical patterns and simulated inputs, so it works best for short-term predictions and analysis.
+
+---
+
+### 🔹 Future Improvements
+
+Going forward, the system can be improved by:
+
+* Adding export demand data
+* Integrating real-time APIs for FX and weather
+* Using advanced time-series models like LSTM
+
+---
+
+### 🔹 Conclusion
+
+Overall, this project demonstrates how Machine Learning can be used not just for prediction, but for understanding and analyzing real-world markets in a simplified and interactive way.
+
+Thank you.
+
+
+
+
+### 🔹 Role of Exchange Rate (USD/KES)
+
+One of the most important factors in this project is the USD/KES exchange rate.
+
+This represents how many Kenyan Shillings are equal to 1 US Dollar. For example, if the exchange rate is 120, it means 1 USD = 120 KES.
+
+This directly affects tea prices because tea is an export commodity.
+
+* When USD/KES increases (Kenyan Shilling weakens), Kenyan tea becomes cheaper for international buyers.
+* This can increase global demand, which may push tea prices upward.
+
+On the other hand:
+
+* If USD/KES decreases (Kenyan Shilling strengthens), exports become relatively expensive.
+* This can reduce demand and impact prices negatively.
+
+In the model, we do not use the exchange rate for conversion, but as a macroeconomic signal.
+
+We also calculate the percentage change in exchange rate (called FX return) to capture how rapidly the currency is moving, which helps the model understand market volatility.
+
+This allows the system to connect currency movements with tea price trends in a data-driven way.

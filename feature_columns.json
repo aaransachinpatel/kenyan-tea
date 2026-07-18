@@ -1,0 +1,16 @@
+[
+    "tea_type_CTC",
+    "tea_type_Orthodox",
+    "usd_kes",
+    "fx_return",
+    "rainfall_mm",
+    "price_lag_1",
+    "price_lag_4",
+    "price_roll_mean_4",
+    "price_roll_mean_12",
+    "price_volatility_8",
+    "unsold_share",
+    "reserve_price_removed_flag",
+    "month_sin",
+    "month_cos"
+]
